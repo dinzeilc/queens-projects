@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Little Brain Quiz</title>
+  <style>
+    /* Page colors, spacing, and text styles */
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      position: relative;
+      isolation: isolate;
+      background: linear-gradient(to bottom, #0038a8 0 50%, #ce1126 50% 100%);
+      color: #20304a;
+      font-family: Arial, sans-serif;
+    }
+
+    /* White triangle and golden sun echo the Philippine flag. */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: min(38vw, 420px);
+      background: white;
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+      z-index: -1;
+    }
+
+    .flag-symbols {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: min(38vw, 420px);
+      pointer-events: none;
+      color: #fcd116;
+      z-index: 0;
+    }
+
+    .flag-sun, .flag-star {
+      position: absolute;
+      line-height: 1;
+    }
+
+    .flag-sun {
+      left: 24%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-size: clamp(44px, 8vw, 88px);
+    }
+
+    .flag-star {
+      font-size: clamp(18px, 3vw, 30px);
+    }
+
+    .star-top { left: 8%; top: 8%; }
+    .star-bottom { left: 8%; bottom: 8%; }
+    .star-tip { right: 8%; top: 50%; transform: translateY(-50%); }
+
+    @media (max-width: 700px) {
+      .flag-symbols { width: 30vw; }
+      .flag-sun { left: 50%; font-size: 38px; }
+      .flag-star { font-size: 16px; }
+      .star-tip { display: none; }
+    }
+
+    .quiz-card {
+      width: min(90%, 520px);
+      padding: 28px;
+      border-radius: 18px;
+      background: white;
+      box-shadow: 0 8px 24px #20304a22;
+      z-index: 1;
+    }
+
+    h1 { margin-top: 0; color: #3159c9; }
+    #question { font-size: 1.25rem; }
+
+    .answer-option {
+      display: block;
+      margin: 12px 0;
+      padding: 12px;
+      border: 2px solid #d8e1f0;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .answer-option:has(input:checked) {
+      border-color: #5577e8;
+      background: #f0f3ff;
+    }
+
+    button {
+      margin-top: 12px;
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 10px;
+      background: #3159c9;
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    button:hover { background: #2446a8; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #f4ad36; }
+    #message { min-height: 1.5em; font-weight: bold; }
+    #progress { color: #52627a; }
+  </style>
+</head>
+<body>
+  <div class="flag-symbols" aria-hidden="true">
+    <span class="flag-sun">☀</span>
+    <span class="flag-star star-top">★</span>
+    <span class="flag-star star-bottom">★</span>
+    <span class="flag-star star-tip">★</span>
+  </div>
+  <main class="quiz-card">
+    <h1>🌟 Little Brain Quiz</h1>
+    <p id="progress"></p>
+    <section id="quiz" aria-live="polite">
+      <h2 id="question"></h2>
+      <div id="answers"></div>
+      <p id="message"></p>
+      <button id="check-button" type="button">Save and continue</button>
+    </section>
+    <section id="result" hidden aria-live="polite"></section>
+  </main>
+
+  <script>
+    // Each question has its text, choices, and the number of the correct choice.
+    const questions = [
+      {
+        text: "Who is widely recognized as the Philippines' national hero?",
+        choices: ["Jose Rizal", "Andres Bonifacio", "Apolinario Mabini"],
+        answer: 0
+      },
+      {
+        text: "Which animal is commonly called the Philippines' national animal?",
+        choices: ["Carabao", "Tamaraw", "Philippine eagle"],
+        answer: 0
+      },
+      {
+        text: "What is the capital city of the Philippines?",
+        choices: ["Cebu City", "Manila", "Davao City"],
+        answer: 1
+      },
+      {
+        text: "What is the national bird of the Philippines?",
+        choices: ["Maya", "Philippine eagle", "Kingfisher"],
+        answer: 1
+      },
+      {
+        text: "What is the national flower of the Philippines?",
+        choices: ["Sampaguita", "Gumamela", "Waling-waling"],
+        answer: 0
+      },
+      {
+        text: "Which tree is the national tree of the Philippines?",
+        choices: ["Bamboo", "Narra", "Coconut"],
+        answer: 1
+      },
+      {
+        text: "What is the Philippine national anthem called?",
+        choices: ["Bayan Ko", "Lupang Hinirang", "Pilipinas Kong Mahal"],
+        answer: 1
+      },
+      {
+        text: "What is the currency of the Philippines?",
+        choices: ["Peso", "Ringgit", "Baht"],
+        answer: 0
+      },
+      {
+        text: "What is the national language of the Philippines?",
+        choices: ["Cebuano", "English", "Filipino"],
+        answer: 2
+      },
+      {
+        text: "How many stars are on the Philippine flag?",
+        choices: ["Two", "Three", "Five"],
+        answer: 1
+      }
+    ];
+
+    // Save each answer so the score can be checked at the end.
+    let questionIndex = 0;
+    let chosenAnswers = [];
+    let shuffledQuestions = makeShuffledQuestions();
+
+    // Make a shuffled copy so the original question list stays in order.
+    function makeShuffledQuestions() {
+      const shuffled = [...questions];
+
+      for (let i = shuffled.length - 1; i > 0; i -= 1) {
+        const randomIndex = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[i]];
+      }
+
+      return shuffled;
+    }
+
+    // Find the parts of the page that JavaScript will update.
+    const progress = document.getElementById("progress");
+    const questionText = document.getElementById("question");
+    const answersBox = document.getElementById("answers");
+    const message = document.getElementById("message");
+    const checkButton = document.getElementById("check-button");
+    const quiz = document.getElementById("quiz");
+    const result = document.getElementById("result");
+
+    // Show one question and its answer choices.
+    function showQuestion() {
+      const question = shuffledQuestions[questionIndex];
+      progress.textContent = `Question ${questionIndex + 1} of ${questions.length}`;
+      questionText.textContent = question.text;
+      message.textContent = "";
+      checkButton.textContent = questionIndex === questions.length - 1
+        ? "Finish and see my score"
+        : "Save and continue";
+      answersBox.innerHTML = "";
+
+      question.choices.forEach((choice, index) => {
+        const label = document.createElement("label");
+        label.className = "answer-option";
+        label.innerHTML = `<input type="radio" name="answer" value="${index}"> ${choice}`;
+        answersBox.appendChild(label);
+      });
+    }
+
+    // Save the answer and show the next question. Score everything at the end.
+    checkButton.addEventListener("click", function () {
+      const selectedAnswer = document.querySelector('input[name="answer"]:checked');
+
+      if (!selectedAnswer) {
+        message.textContent = "Choose an answer first!";
+        return;
+      }
+
+      chosenAnswers[questionIndex] = Number(selectedAnswer.value);
+      questionIndex += 1;
+
+      if (questionIndex < questions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    });
+
+    function showResult() {
+      const score = shuffledQuestions.reduce((total, question, index) => {
+        return total + (chosenAnswers[index] === question.answer ? 1 : 0);
+      }, 0);
+
+      quiz.hidden = true;
+      progress.textContent = "Quiz complete!";
+      result.hidden = false;
+      result.innerHTML = `<h2>Your score: ${score} out of ${questions.length}</h2>
+        <p>${score === questions.length ? "Amazing work!" : "Thanks for playing!"}</p>
+        <button type="button" onclick="restartQuiz()">Play again</button>`;
+    }
+
+    // Start a fresh game when the player chooses Play again.
+    function restartQuiz() {
+      questionIndex = 0;
+      chosenAnswers = [];
+      shuffledQuestions = makeShuffledQuestions();
+      quiz.hidden = false;
+      result.hidden = true;
+      showQuestion();
+    }
+
+    showQuestion();
+  </script>
+</body>
+</html>
+
