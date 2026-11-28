@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kind Words</title>
+  <style>
+    /* These styles control how the page looks. */
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Arial, sans-serif;
+      color: #254b3b;
+      background: linear-gradient(180deg, #c9f2d1 0%, #e8f7d8 48%, #8bd7d0 72%, #46aeb0 100%);
+      transition: background 0.5s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Simple flower shapes decorate the nature-inspired background. */
+    body::before,
+    body::after {
+      content: "🌼   🌿   🌸";
+      position: fixed;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: clamp(2rem, 7vw, 4rem);
+      pointer-events: none;
+      opacity: 0.8;
+    }
+
+    body::before {
+      top: 18px;
+    }
+
+    body::after {
+      bottom: 14px;
+      content: "🌷   🍃   🌻";
+    }
+
+    .card {
+      width: min(90%, 420px);
+      padding: 36px 28px;
+      text-align: center;
+      background: rgba(255, 255, 245, 0.95);
+      border-radius: 24px;
+      box-shadow: 0 12px 30px rgba(27, 86, 66, 0.2);
+      position: relative;
+      z-index: 1;
+    }
+
+    h1 {
+      margin-top: 0;
+      color: #357a55;
+      font-size: 2.5rem;
+    }
+
+    p {
+      line-height: 1.5;
+    }
+
+    button {
+      margin-top: 14px;
+      padding: 14px 22px;
+      border: 0;
+      border-radius: 999px;
+      color: white;
+      background: #438b62;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #2f6949;
+    }
+
+    button:focus-visible {
+      outline: 3px solid #254b3b;
+      outline-offset: 4px;
+    }
+
+    #message {
+      min-height: 2.5em;
+      margin-top: 26px;
+      color: #bd5b77;
+      font-size: 1.35rem;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Kind Words</h1>
+    <p>Click the button for a kind message to brighten your day!</p>
+    <button id="kindButton" type="button">Show me kind words</button>
+    <button id="colorButton" type="button">Change background color</button>
+    <p id="message" aria-live="polite">Your kind message will appear here.</p>
+  </main>
+
+  <script>
+    // This list holds the messages the button can choose from.
+    const kindMessages = [
+      "You make the world brighter!",
+      "Your ideas are wonderful.",
+      "You are a thoughtful friend.",
+      "You can do hard things.",
+      "Your smile is a gift."
+    ];
+
+    // These colors are choices for the background button.
+    const backgroundColors = [
+      "linear-gradient(180deg, #d9f2c7, #78c9a3, #409b8e)",
+      "linear-gradient(180deg, #e4f6ff, #a5d9c7, #56abb0)",
+      "linear-gradient(180deg, #fff1c9, #c5df9b, #63b39a)",
+      "linear-gradient(180deg, #f8dfea, #c5e7c1, #67b9aa)",
+      "linear-gradient(180deg, #e7e0ff, #b7dfbf, #58aaa0)"
+    ];
+
+    // Find the button and the place where the message will appear.
+    const button = document.getElementById("kindButton");
+    const colorButton = document.getElementById("colorButton");
+    const messageSpot = document.getElementById("message");
+
+    // When clicked, pick a random message and show it on the page.
+    button.addEventListener("click", function () {
+      const randomIndex = Math.floor(Math.random() * kindMessages.length);
+      messageSpot.textContent = kindMessages[randomIndex];
+    });
+
+    // When clicked, choose a random color and use it for the page background.
+    colorButton.addEventListener("click", function () {
+      const randomIndex = Math.floor(Math.random() * backgroundColors.length);
+      document.body.style.background = backgroundColors[randomIndex];
+    });
+  </script>
+</body>
+</html>
+
