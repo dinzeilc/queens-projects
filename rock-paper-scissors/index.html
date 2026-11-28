@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rock, Paper, Scissors!</title>
+  <style>
+    /* These colors and styles make the game bright and easy to read. */
+    :root {
+      color-scheme: light;
+      font-family: "Trebuchet MS", Arial, sans-serif;
+      color: #27345c;
+      background: #fff7df;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 32px 16px;
+      display: grid;
+      place-items: center;
+      /* Repeating hand-gesture icons make a playful pattern behind the game. */
+      background-color: #fff7df;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='210' height='170' viewBox='0 0 210 170'%3E%3Cg fill='%23222222' font-family='Segoe UI Symbol,Arial Unicode MS,sans-serif' font-size='48' text-anchor='middle'%3E%3Ctext x='38' y='62'%3E%E2%9C%8A%EF%B8%8E%3C/text%3E%3Ctext x='105' y='62'%3E%E2%9C%8B%EF%B8%8E%3C/text%3E%3Ctext x='172' y='62'%3E%E2%9C%8C%EF%B8%8E%3C/text%3E%3Ctext x='38' y='137'%3E%E2%9C%8B%EF%B8%8E%3C/text%3E%3Ctext x='105' y='137'%3E%E2%9C%8C%EF%B8%8E%3C/text%3E%3Ctext x='172' y='137'%3E%E2%9C%8A%EF%B8%8E%3C/text%3E%3C/g%3E%3C/svg%3E"),
+        radial-gradient(circle at top left, #ffe29a, transparent 36%),
+        radial-gradient(circle at bottom right, #c7f3ea, transparent 34%);
+      background-size: 210px 170px, auto, auto;
+    }
+
+    .game-card {
+      width: min(100%, 620px);
+      padding: clamp(24px, 6vw, 46px);
+      border: 4px solid #ffffff;
+      border-radius: 30px;
+      background: #ffffff;
+      box-shadow: 0 16px 40px #34416a20;
+      text-align: center;
+    }
+
+    h1 { margin: 0 0 8px; color: #5942bd; font-size: clamp(2rem, 7vw, 3rem); }
+    .intro { margin: 0 0 28px; color: #68718d; font-size: 1.05rem; }
+
+    .choices {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 16px;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 140ms ease, box-shadow 140ms ease;
+    }
+
+    button:hover { transform: translateY(-3px); box-shadow: 0 7px 14px #34416a25; }
+    button:active { transform: translateY(0); }
+    button:focus-visible { outline: 4px solid #27345c; outline-offset: 3px; }
+
+    .choice-button { min-width: 145px; padding: 16px 20px; color: #27345c; font-size: 1.1rem; }
+    .rock { background: #ffd36b; }
+    .paper { background: #8ce1d2; }
+    .scissors { background: #ffa4b8; }
+
+    .result {
+      min-height: 124px;
+      margin: 25px 0;
+      padding: 18px;
+      display: grid;
+      align-content: center;
+      gap: 8px;
+      border-radius: 20px;
+      background: #f4f1ff;
+    }
+
+    .round-choices { margin: 0; font-size: 1.15rem; }
+    .round-message { margin: 0; color: #5942bd; font-size: 1.45rem; font-weight: 900; }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .score-box { padding: 14px 8px; border-radius: 16px; background: #f7f9ff; }
+    .score-label { display: block; color: #68718d; font-size: 0.9rem; font-weight: 700; }
+    .score-number { display: block; margin-top: 4px; color: #27345c; font-size: 1.8rem; font-weight: 900; }
+    .reset-button { padding: 12px 20px; color: #ffffff; background: #5942bd; }
+
+    @media (max-width: 460px) {
+      .choice-button { flex: 1 1 100%; }
+      .scoreboard { gap: 6px; }
+      .score-box { padding-inline: 4px; }
+      .score-label { font-size: 0.78rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game-card">
+    <h1>Rock, Paper, Scissors!</h1>
+    <p class="intro">Pick a move and see if you can beat the computer.</p>
+
+    <!-- Each button sends its move to the playRound function. -->
+    <div class="choices" aria-label="Choose your move">
+      <button class="choice-button rock" data-choice="rock">✊ Rock</button>
+      <button class="choice-button paper" data-choice="paper">✋ Paper</button>
+      <button class="choice-button scissors" data-choice="scissors">✌️ Scissors</button>
+    </div>
+
+    <section class="result" aria-live="polite" aria-atomic="true">
+      <p class="round-choices" id="roundChoices">Your choice: — &nbsp; Computer: —</p>
+      <p class="round-message" id="roundMessage">Ready? Choose a move!</p>
+    </section>
+
+    <section class="scoreboard" aria-label="Scoreboard">
+      <div class="score-box"><span class="score-label">You</span><span class="score-number" id="playerScore">0</span></div>
+      <div class="score-box"><span class="score-label">Ties</span><span class="score-number" id="tieScore">0</span></div>
+      <div class="score-box"><span class="score-label">Computer</span><span class="score-number" id="computerScore">0</span></div>
+    </section>
+
+    <button class="reset-button" id="resetButton">↻ Reset score</button>
+  </main>
+
+  <script>
+    // Keep the score in one object so each kind of result is easy to update.
+    const score = { player: 0, computer: 0, ties: 0 };
+    const moves = ["rock", "paper", "scissors"];
+
+    // Find the page elements once, then update them after each round.
+    const playerScoreElement = document.getElementById("playerScore");
+    const computerScoreElement = document.getElementById("computerScore");
+    const tieScoreElement = document.getElementById("tieScore");
+    const roundChoicesElement = document.getElementById("roundChoices");
+    const roundMessageElement = document.getElementById("roundMessage");
+
+    function playRound(playerChoice) {
+      // Math.random() picks a number from 0 up to (but not including) 1.
+      const computerChoice = moves[Math.floor(Math.random() * moves.length)];
+      let message;
+
+      if (playerChoice === computerChoice) {
+        score.ties++;
+        message = "It's a tie! Great match!";
+      } else if (
+        (playerChoice === "rock" && computerChoice === "scissors") ||
+        (playerChoice === "paper" && computerChoice === "rock") ||
+        (playerChoice === "scissors" && computerChoice === "paper")
+      ) {
+        score.player++;
+        message = "You win this round! 🎉";
+      } else {
+        score.computer++;
+        message = "Computer wins this round! 🤖";
+      }
+
+      // Show both moves and the result, then refresh all three scores.
+      roundChoicesElement.textContent = `You chose ${playerChoice}; computer chose ${computerChoice}.`;
+      roundMessageElement.textContent = message;
+      updateScoreboard();
+    }
+
+    function updateScoreboard() {
+      playerScoreElement.textContent = score.player;
+      computerScoreElement.textContent = score.computer;
+      tieScoreElement.textContent = score.ties;
+    }
+
+    function resetGame() {
+      score.player = 0;
+      score.computer = 0;
+      score.ties = 0;
+      updateScoreboard();
+      roundChoicesElement.textContent = "Your choice: —   Computer: —";
+      roundMessageElement.textContent = "Ready? Choose a move!";
+    }
+
+    // Add a click listener to each move button.
+    document.querySelectorAll("[data-choice]").forEach((button) => {
+      button.addEventListener("click", () => playRound(button.dataset.choice));
+    });
+
+    document.getElementById("resetButton").addEventListener("click", resetGame);
+  </script>
+</body>
+</html>
+
