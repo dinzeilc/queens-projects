@@ -1,0 +1,15 @@
+{
+  "name": "Plus Minus — Quick Math Practice",
+  "short_name": "Plus Minus",
+  "description": "Quick mental math practice for signed numbers.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f4ef",
+  "theme_color": "#f6f4ef",
+  "icons": [
+    { "src": "./plus-minus-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./plus-minus-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ],
+  "lang": "en"
+}
