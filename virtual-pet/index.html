@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff6e9">
+  <meta name="version" content="1.0.0">
+  <title>Little Paws — your cozy pet corner</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fredoka:wght@400;500;600;700&display=swap');
+    :root{--ink:#342d48;--muted:#877f99;--cream:#fff9f0;--pink:#ff8eaa;--lilac:#b59af7;--mint:#88d8c4;--yellow:#ffd477;--line:#efe8e7;--shadow:0 14px 40px #6a4c6d12}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--cream);color:var(--ink);font-family:'DM Sans',sans-serif;overflow-x:hidden}
+    button,input{font:inherit}button{cursor:pointer} .app{max-width:1160px;margin:auto;padding:26px 38px 34px;min-height:100vh;display:flex;flex-direction:column}
+    header{height:58px;display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:10px;font:600 22px 'Fredoka',sans-serif;letter-spacing:-.4px}.brand-mark{width:38px;height:38px;border-radius:13px;background:#ffe3e9;display:grid;place-items:center;font-size:22px;transform:rotate(-7deg)}.brand span:last-child{color:#ff7796}.tiny-tag{font-size:12px;font-weight:700;color:#a49aae;background:#fff;border:1px solid var(--line);border-radius:20px;padding:8px 13px;letter-spacing:.2px}
+    main{flex:1;display:grid;grid-template-columns:1fr 342px;gap:54px;align-items:center;padding:24px 0 34px}.scene-wrap{min-width:0}.eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:800;color:#ad9ab6;display:flex;align-items:center;gap:8px;margin-bottom:9px}.eyebrow:before{content:'';width:19px;height:2px;background:#ffc1cf;border-radius:2px}h1{font:600 clamp(34px,4vw,48px)/1.12 'Fredoka',sans-serif;margin:0 0 10px;letter-spacing:-1.3px}.subtitle{margin:0;color:var(--muted);font-size:14px}.subtitle strong{color:#6c5b81}
+    .scene{margin-top:26px;height:377px;border-radius:28px;position:relative;overflow:hidden;background:linear-gradient(180deg,#ddf5f2 0%,#eaf8ef 65%,#d6efdc 65%,#c7e8d1 100%);box-shadow:var(--shadow);border:1px solid #fff}.sun{position:absolute;right:72px;top:35px;width:54px;height:54px;border-radius:50%;background:#ffe39c;box-shadow:0 0 0 10px #ffe39c33}.cloud{position:absolute;width:70px;height:24px;border-radius:30px;background:#ffffffa8;top:75px;left:12%}.cloud:before,.cloud:after{content:'';position:absolute;background:inherit;border-radius:50%}.cloud:before{width:31px;height:31px;left:13px;top:-12px}.cloud:after{width:23px;height:23px;left:36px;top:-7px}.cloud.two{left:62%;top:129px;transform:scale(.7);opacity:.7}.hill{position:absolute;width:310px;height:140px;border-radius:50% 50% 0 0;bottom:-76px;background:#a7dcb6;left:-69px}.hill.right{left:auto;right:-65px;width:370px;height:125px;background:#addfbb}.flower{position:absolute;bottom:22px;font-size:19px;opacity:.85}.flower.f1{left:11%}.flower.f2{left:23%;bottom:38px;font-size:14px}.flower.f3{right:17%;bottom:27px}.flower.f4{right:9%;bottom:52px;font-size:14px}
+    .pet-shadow{position:absolute;bottom:42px;left:50%;transform:translateX(-50%);width:145px;height:21px;border-radius:50%;background:#537d6552;filter:blur(2px)}.pet{position:absolute;z-index:2;left:50%;bottom:54px;transform:translateX(-50%);width:178px;height:181px;animation:bob 2.5s ease-in-out infinite;filter:drop-shadow(0 7px 4px #72515b16)}.pet.sleeping{animation:snooze 3s ease-in-out infinite}.pet-body{position:absolute;bottom:0;left:13px;width:152px;height:133px;border-radius:48% 48% 42% 42%;background:linear-gradient(140deg,#ffd9b2,#ffbc98);border:3px solid #f3a67f}.ear{position:absolute;width:54px;height:77px;top:0;background:#ffc79f;border:3px solid #f3a67f;border-radius:55% 55% 25% 25%;z-index:-1}.ear.left{left:27px;transform:rotate(-18deg)}.ear.right{right:27px;transform:rotate(18deg)}.ear:after{content:'';position:absolute;inset:12px 11px 15px;border-radius:55% 55% 25% 25%;background:#f69aad}.face{position:absolute;top:46px;left:0;width:100%;text-align:center}.eyes{display:flex;justify-content:center;gap:43px;height:15px}.eye{width:8px;height:12px;border-radius:50%;background:#47364d;position:relative}.eye:after{content:'';position:absolute;top:2px;left:2px;width:3px;height:3px;border-radius:50%;background:white}.blush{position:absolute;width:21px;height:11px;border-radius:50%;background:#f6989b80;top:26px}.blush.left{left:26px}.blush.right{right:26px}.mouth{margin:5px auto 0;width:12px;height:7px;border-bottom:2px solid #9e5967;border-radius:0 0 50% 50%}.nose{position:absolute;top:17px;left:50%;transform:translateX(-50%);width:7px;height:5px;background:#d97d86;border-radius:50%}.paw{position:absolute;z-index:3;width:39px;height:28px;border-radius:50%;background:#ffc79f;border:2px solid #f3a67f;bottom:-4px}.paw.left{left:29px;transform:rotate(18deg)}.paw.right{right:29px;transform:rotate(-18deg)}.sleep-eyes{display:none}.sleeping .eye{display:none}.sleeping .sleep-eyes{display:block;font:700 10px 'DM Sans';color:#7d678b;letter-spacing:2px}.sleeping .mouth{height:8px;width:8px;border:2px solid #9e5967;border-top:0;border-radius:0 0 50% 50%}.sleeping .blush{opacity:.48}.z{position:absolute;left:calc(50% + 76px);bottom:202px;color:#8c79b0;font:600 18px 'Fredoka';animation:zzz 2s infinite}.z.z2{left:calc(50% + 99px);bottom:224px;font-size:13px;animation-delay:.7s}.pet-label{position:absolute;z-index:4;bottom:18px;left:50%;transform:translateX(-50%);padding:6px 13px;background:#ffffffc9;border:1px solid #ffffff;border-radius:30px;font-size:12px;font-weight:700;color:#655773;white-space:nowrap}
+    .card{background:#fff;border:1px solid #f1eaea;border-radius:24px;padding:23px 22px;box-shadow:var(--shadow)}.card-head{display:flex;align-items:center;justify-content:space-between}.pet-name{font:600 24px 'Fredoka';letter-spacing:-.4px}.edit-btn{border:0;background:#f7f3fb;color:#9888b2;width:32px;height:32px;border-radius:11px;font-size:15px;transition:.2s}.edit-btn:hover{background:#eee5fa;transform:rotate(-8deg)}.mood{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 10px;border-radius:20px;background:#fff7dd;color:#9a7735;font-size:11px;font-weight:800}.mood-dot{width:6px;height:6px;background:currentColor;border-radius:50%}.mood.happy{background:#e5f8ed;color:#438969}.mood.sleepy{background:#f0eaff;color:#7a62aa}.mood.sad{background:#edf3fa;color:#64809b}
+    .stats{margin:23px 0 21px;display:grid;gap:16px}.stat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}.stat-label{display:flex;gap:8px;align-items:center;font-size:12px;font-weight:700;color:#645a72}.stat-icon{width:22px;height:22px;display:grid;place-items:center;border-radius:7px;font-size:12px;background:#fff0f0}.stat-val{font-size:10px;font-weight:800;color:#a59bac}.track{height:8px;border-radius:10px;background:#f2eef2;overflow:hidden}.fill{height:100%;border-radius:10px;transition:width .6s cubic-bezier(.2,.8,.2,1);background:linear-gradient(90deg,#ff9db4,#ffc0bd)}.fill.energy{background:linear-gradient(90deg,#a98bf1,#c9b1ff)}.fill.fun{background:linear-gradient(90deg,#73d6bc,#afe9cb)}.fill.hunger{background:linear-gradient(90deg,#ffc35d,#ffe197)}
+    .divider{height:1px;background:#f1edef;margin:20px 0}.section-title{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;font-weight:800;color:#aaa0b2;margin:0 0 12px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.action{border:0;border-radius:14px;height:47px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;font-weight:800;transition:transform .18s,filter .18s;box-shadow:inset 0 -3px #0000000b}.action:hover{transform:translateY(-2px);filter:saturate(1.08)}.action:active{transform:translateY(1px);box-shadow:none}.action .emoji{font-size:16px}.feed{background:#ffe8a8;color:#76582a}.play{background:#c8f0e3;color:#3a7965}.sleep{background:#e2d7ff;color:#66518c}.sleep.is-sleeping{background:#c6b4fa;color:white}.cuddle{background:#ffdce5;color:#a34f69}.hint{color:#a69daa;font-size:11px;text-align:center;margin:16px 0 0;min-height:16px}
+    footer{display:flex;align-items:center;justify-content:center;gap:6px;color:#b1aab5;font-size:11px;padding-top:3px}footer span{color:#ff92aa}
+    .toast{position:fixed;left:50%;bottom:25px;transform:translate(-50%,20px);opacity:0;padding:11px 17px;border-radius:16px;background:#42374e;color:white;font-size:13px;font-weight:700;box-shadow:0 8px 25px #342d4833;transition:.3s;pointer-events:none;z-index:10}.toast.show{opacity:1;transform:translate(-50%,0)}.sparkle{position:absolute;z-index:5;font-size:23px;pointer-events:none;animation:pop .8s ease-out forwards}
+    .modal-backdrop{position:fixed;inset:0;background:#33274155;backdrop-filter:blur(4px);display:none;place-items:center;z-index:20;padding:18px}.modal-backdrop.open{display:grid}.modal{width:min(100%,360px);background:white;border-radius:24px;padding:26px;box-shadow:0 20px 60px #30233c30}.modal-icon{font-size:31px}.modal h2{font:600 25px 'Fredoka';margin:8px 0 5px}.modal p{font-size:13px;line-height:1.5;color:var(--muted);margin:0 0 18px}.modal input{width:100%;border:2px solid #eee7f0;background:#fffafd;border-radius:13px;padding:12px 14px;outline:0;color:var(--ink)}.modal input:focus{border-color:#d2baf7}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.modal-actions button{border:0;border-radius:12px;padding:10px 16px;font-size:12px;font-weight:800}.cancel{background:#f5f1f6;color:#8a8293}.save{background:#c9f0e3;color:#376e5e}
+    @keyframes bob{0%,100%{transform:translate(-50%,0) rotate(-1deg)}50%{transform:translate(-50%,-9px) rotate(1deg)}}@keyframes snooze{0%,100%{transform:translate(-50%,0) scaleY(.97)}50%{transform:translate(-50%,3px) scaleY(1)}}@keyframes zzz{0%{opacity:0;transform:translate(0,5px) scale(.8)}30%{opacity:1}100%{opacity:0;transform:translate(12px,-24px) scale(1.2)}}@keyframes pop{0%{opacity:0;transform:scale(.3) translateY(10px)}30%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(.7) translateY(-28px)}}
+    @media(max-width:840px){main{grid-template-columns:1fr 310px;gap:26px}.scene{height:340px}.app{padding:22px 25px}}@media(max-width:700px){.app{padding:18px 17px 22px}header{height:47px}.tiny-tag{font-size:10px;padding:7px 10px}main{grid-template-columns:1fr;gap:22px;padding:27px 0}.scene-wrap{order:0}.card{order:1}.scene{height:330px;margin-top:21px}.card{max-width:none;padding:21px}.subtitle{font-size:13px}footer{padding:5px 0 10px}}@media(max-width:390px){h1{font-size:35px}.scene{height:300px}.pet{transform:translateX(-50%) scale(.9);transform-origin:bottom center}.pet.sleeping{animation:snooze 3s ease-in-out infinite}.brand{font-size:20px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header><div class="brand"><div class="brand-mark">🐾</div><div>little <span>paws</span></div></div><div class="tiny-tag">A little pocket of happy ✨</div></header>
+    <main>
+      <section class="scene-wrap" aria-label="Your pet's garden">
+        <div class="eyebrow">Your cozy corner</div>
+        <h1>A little friend,<br>all yours.</h1>
+        <p class="subtitle">Meet your new bestie <strong>and make their day!</strong></p>
+        <div class="scene" id="scene">
+          <div class="sun"></div><div class="cloud"></div><div class="cloud two"></div><div class="hill"></div><div class="hill right"></div>
+          <div class="flower f1">🌼</div><div class="flower f2">🌱</div><div class="flower f3">🌷</div><div class="flower f4">🌿</div>
+          <div class="pet-shadow"></div>
+          <div class="pet" id="pet" aria-label="A cute peach colored kitten">
+            <div class="ear left"></div><div class="ear right"></div><div class="pet-body"><div class="face"><div class="nose"></div><div class="eyes"><i class="eye"></i><i class="eye"></i></div><div class="sleep-eyes">— &nbsp; —</div><div class="blush left"></div><div class="blush right"></div><div class="mouth"></div></div></div>
+            <div class="paw left"></div><div class="paw right"></div>
+          </div><div class="z">Z</div><div class="z z2">z</div>
+          <div class="pet-label" id="sceneName">Mochi is here! ♡</div>
+        </div>
+      </section>
+      <aside class="card" aria-label="Pet care panel">
+        <div class="card-head"><div class="pet-name" id="petName">Mochi</div><button class="edit-btn" id="editName" aria-label="Change pet name" title="Change name">✎</button></div>
+        <div class="mood" id="mood"><i class="mood-dot"></i><span id="moodText">Feeling lovely</span> <span id="moodEmoji">☺</span></div>
+        <div class="stats">
+          <div><div class="stat-top"><div class="stat-label"><span class="stat-icon">🍓</span>Fullness</div><span class="stat-val" id="hungerVal">78%</span></div><div class="track"><div class="fill hunger" id="hungerFill" style="width:78%"></div></div></div>
+          <div><div class="stat-top"><div class="stat-label"><span class="stat-icon" style="background:#f1ebff">🌙</span>Energy</div><span class="stat-val" id="energyVal">72%</span></div><div class="track"><div class="fill energy" id="energyFill" style="width:72%"></div></div></div>
+          <div><div class="stat-top"><div class="stat-label"><span class="stat-icon" style="background:#e8faf3">🎈</span>Fun</div><span class="stat-val" id="funVal">64%</span></div><div class="track"><div class="fill fun" id="funFill" style="width:64%"></div></div></div>
+        </div>
+        <div class="divider"></div><p class="section-title">Make their day</p>
+        <div class="actions">
+          <button class="action feed" data-action="feed"><span class="emoji">🍓</span> Feed</button>
+          <button class="action play" data-action="play"><span class="emoji">🎾</span> Play</button>
+          <button class="action sleep" id="sleepButton" data-action="sleep"><span class="emoji">🌙</span><span id="sleepText">Sleep</span></button>
+          <button class="action cuddle" data-action="cuddle"><span class="emoji">💗</span> Cuddle</button>
+        </div>
+        <p class="hint" id="hint">A tiny bit of love goes a long way ♡</p>
+      </aside>
+    </main>
+    <footer>Made with <span>♥</span> and a little bit of magic</footer>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-backdrop" id="nameModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><div class="modal-icon">🐾</div><h2 id="modalTitle">What should we call them?</h2><p>Pick a name that feels just right for your new little friend.</p><form id="nameForm"><input id="nameInput" type="text" maxlength="18" placeholder="e.g. Mochi" aria-label="Pet name" autocomplete="off"><div class="modal-actions"><button type="button" class="cancel" id="cancelName">Maybe later</button><button type="submit" class="save">That's the one ✨</button></div></form></div></div>
+  <script>
+    (()=>{
+      const defaults={name:'Mochi',hunger:78,energy:72,fun:64,sleeping:false,lastUpdate:Date.now()};
+      let state;try{state={...defaults,...JSON.parse(localStorage.getItem('littlePawsPet')||'{}')}}catch{state={...defaults}}
+      const $=id=>document.getElementById(id),clamp=n=>Math.max(0,Math.min(100,Math.round(n)));
+      const save=()=>{state.lastUpdate=Date.now();try{localStorage.setItem('littlePawsPet',JSON.stringify(state))}catch{}};
+      const toast=(message)=>{const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2100)};
+      function render(){
+        $('petName').textContent=state.name;$('sceneName').textContent=`${state.name} is ${state.sleeping?'having a little nap':'here'}! ♡`;
+        for(const [key,label] of [['hunger','hunger'],['energy','energy'],['fun','fun']]){$(label+'Val').textContent=state[key]+'%';$(label+'Fill').style.width=state[key]+'%'}
+        $('pet').classList.toggle('sleeping',state.sleeping);$('sleepButton').classList.toggle('is-sleeping',state.sleeping);$('sleepText').textContent=state.sleeping?'Wake up':'Sleep';
+        const avg=(state.hunger+state.energy+state.fun)/3;let mood,emoji,cls,hint;
+        if(state.sleeping){mood='Sleeping softly';emoji='☾';cls='sleepy';hint='Shhh... sweet dreams, little one ♡'}
+        else if(avg>=78){mood='Over the moon';emoji='✦';cls='happy';hint='Look at that happy little face! ✨'}
+        else if(avg>=52){mood='Feeling lovely';emoji='☺';cls='';hint='A tiny bit of love goes a long way ♡'}
+        else if(avg>=28){mood='Needs a little love';emoji='♡';cls='sad';hint='Maybe a snack, a game, or a cuddle?'}
+        else{mood='Missing you';emoji='☁';cls='sad';hint='Your little friend would love some care ♡'}
+        $('moodText').textContent=mood;$('moodEmoji').textContent=emoji;$('mood').className='mood '+cls;$('hint').textContent=hint;
+      }
+      // Gentle offline passage: care meters drift slowly, never below zero.
+      const elapsed=Math.min(720,Math.max(0,(Date.now()-(state.lastUpdate||Date.now()))/60000));if(elapsed>1){state.hunger=clamp(state.hunger-elapsed*.32);state.fun=clamp(state.fun-elapsed*.2);state.energy=clamp(state.energy+(state.sleeping?elapsed*.7:-elapsed*.12));save()}
+      function sparkle(){const s=document.createElement('span');s.className='sparkle';s.textContent=['✨','💖','⭐','💕'][Math.floor(Math.random()*4)];const rect=$('pet').getBoundingClientRect();s.style.left=(rect.left+rect.width*(.25+Math.random()*.5))+'px';s.style.top=(rect.top+rect.height*.25)+'px';document.body.append(s);setTimeout(()=>s.remove(),850)}
+      document.querySelectorAll('[data-action]').forEach(btn=>btn.addEventListener('click',()=>{
+        const action=btn.dataset.action;
+        if(action==='sleep'){state.sleeping=!state.sleeping;toast(state.sleeping?`${state.name} is off to dreamland 🌙`:`${state.name} is ready to play! ☀️`);}
+        else if(state.sleeping){toast(`${state.name} is snoozing. Wake them for a little fun!`);return}
+        else if(action==='feed'){if(state.hunger>=98){toast(`${state.name} is all full up! 🍓`);return}state.hunger=clamp(state.hunger+24);state.fun=clamp(state.fun+3);toast(`${state.name} loved that yummy snack! 🍓`);sparkle()}
+        else if(action==='play'){if(state.energy<14){toast(`${state.name} is too sleepy to play. Try a nap! 🌙`);return}state.fun=clamp(state.fun+25);state.energy=clamp(state.energy-17);state.hunger=clamp(state.hunger-7);toast(`${state.name} had the best time! 🎾`);sparkle()}
+        else if(action==='cuddle'){state.fun=clamp(state.fun+13);state.energy=clamp(state.energy+3);toast(`${state.name} sends you a purry hug! 💗`);sparkle()}
+        save();render();
+      }));
+      $('editName').addEventListener('click',()=>{$('nameInput').value=state.name;$('nameModal').classList.add('open');setTimeout(()=>$('nameInput').focus(),40)});
+      const closeModal=()=>$('nameModal').classList.remove('open');$('cancelName').addEventListener('click',closeModal);$('nameModal').addEventListener('click',e=>{if(e.target===$('nameModal'))closeModal()});
+      $('nameForm').addEventListener('submit',e=>{e.preventDefault();const name=$('nameInput').value.trim();if(!name){$('nameInput').focus();return}state.name=name;save();render();closeModal();toast(`Aww, ${name} is such a sweet name! 💕`)});
+      document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});render();
+    })();
+  </script>
+</body>
+</html>
+
