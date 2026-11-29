@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5fff0">
+  <title>Eggventure! — A Tiny Dino Adventure</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap');
+    :root{color-scheme:light;--ink:#29453a;--green:#43876a;--cream:#fffdf4;--pink:#f7b4bc}
+    *{box-sizing:border-box} body{margin:0;min-height:100vh;background:#f4fae9;color:var(--ink);font-family:Nunito,"Trebuchet MS",sans-serif;display:grid;place-items:center;padding:22px;overflow-x:hidden}
+    body:before,body:after{content:"";position:fixed;border-radius:50%;z-index:-1;opacity:.55}body:before{width:340px;height:340px;background:#d9edc7;top:-120px;left:-80px}body:after{width:300px;height:300px;background:#ffe6cb;bottom:-130px;right:-80px}
+    .shell{width:min(100%,1000px)}header{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:0 4px 14px}.brand{display:flex;align-items:center;gap:12px}.brand-icon{width:54px;height:54px;border-radius:18px;background:#fff;border:3px solid #e1edcf;display:grid;place-items:center;font-size:30px;box-shadow:0 5px 0 #dce9ce}.brand h1{margin:0;font-size:clamp(22px,4vw,34px);line-height:1;color:#315a47;letter-spacing:-1.3px}.brand p{margin:5px 0 0;color:#78907e;font-weight:800;font-size:13px}.sound{border:2px solid #dce8d4;background:#fff;border-radius:14px;padding:10px 14px;color:#527461;font:800 14px inherit;cursor:pointer}
+    .game-card{position:relative;background:#fff;border:5px solid white;border-radius:25px;overflow:hidden;box-shadow:0 14px 35px #446b3e20,0 5px 0 #d9e7ce}.hud{height:65px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#fffdf6;gap:8px}.hud-group{display:flex;align-items:center;gap:9px}.pill{background:#f0f7e9;padding:8px 13px;border-radius:14px;font-size:14px;font-weight:900;white-space:nowrap}.pill strong{color:#4e9c69}.lives{letter-spacing:2px;color:#f1808c;font-size:18px}.level-dots{display:flex;gap:5px}.level-dot{width:10px;height:10px;background:#dae7d5;border-radius:50%}.level-dot.done{background:#70b77e}.level-dot.active{background:#f1b84f;box-shadow:0 0 0 3px #f8e9bd}.canvas-wrap{position:relative;background:#dff2cd;line-height:0}canvas{display:block;width:100%;height:auto;touch-action:none}.overlay{position:absolute;inset:0;background:#29453a72;display:grid;place-items:center;padding:18px}.overlay.hidden{display:none}.modal{line-height:1.4;text-align:center;width:min(100%,390px);padding:27px 26px 24px;border:4px solid white;border-radius:26px;background:#fffdf5;box-shadow:0 12px 32px #28493140;animation:pop .25s ease-out}.modal .mascot{font-size:58px;line-height:1.2;filter:drop-shadow(0 4px 0 #e2ebd8)}.modal h2{margin:6px 0;color:#315a47;font-size:29px;letter-spacing:-.8px}.modal p{margin:8px 0 18px;color:#698072;font-weight:700}.play{border:0;background:#6bb778;color:white;border-radius:15px;padding:13px 25px;font:900 16px Nunito,sans-serif;box-shadow:0 5px 0 #4f9860;cursor:pointer;transition:transform .12s,box-shadow .12s}.play:hover{transform:translateY(-2px);box-shadow:0 7px 0 #4f9860}.play:active{transform:translateY(3px);box-shadow:0 2px 0 #4f9860}.hint{font-size:12px!important;margin:14px 0 0!important;color:#8a9d8c!important}.mobile-controls{display:none;justify-content:center;gap:10px;padding:12px;background:#fffdf6}.mobile-controls button{width:48px;height:45px;border:0;border-radius:14px;background:#edf5e5;color:#41684e;font-size:20px;font-weight:900;box-shadow:0 3px 0 #d9e7d1;touch-action:none}.footer{display:flex;justify-content:space-between;align-items:center;margin:14px 6px 0;color:#78907e;font-weight:800;font-size:13px;gap:12px}.footer .friends{font-size:21px;letter-spacing:4px}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@keyframes pop{from{transform:scale(.88);opacity:0}to{transform:scale(1);opacity:1}}
+    @media(max-width:600px){body{padding:11px}.hud{height:56px;padding:0 10px}.pill{font-size:12px;padding:7px 9px}.lives{font-size:15px;letter-spacing:0}.level-dots{gap:4px}.level-dot{width:8px;height:8px}.brand-icon{width:45px;height:45px}.sound{padding:8px 10px}.mobile-controls{display:flex}.footer{font-size:11px}.game-card{border-width:3px;border-radius:20px}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand"><div class="brand-icon" aria-hidden="true">🦕</div><div><h1>Eggventure!</h1><p>A tiny dino, a big adventure</p></div></div>
+      <button class="sound" id="soundBtn" aria-label="Toggle sound">🔊 Sound</button>
+    </header>
+    <section class="game-card" aria-label="Dinosaur adventure game">
+      <div class="hud"><div class="hud-group"><div class="pill">🥚 Eggs <strong id="score">0</strong></div><div class="pill">🗺️ Level <strong id="level">1</strong><span class="level-dots" id="dots" aria-label="Three levels"><i class="level-dot active"></i><i class="level-dot"></i><i class="level-dot"></i></span></div></div><div class="pill lives" id="lives" aria-label="3 lives">❤️ ❤️ ❤️</div></div>
+      <div class="canvas-wrap"><canvas id="game" width="960" height="540" aria-label="Move your dinosaur with the arrow keys to collect eggs and avoid rocks and puddles."></canvas><div class="overlay" id="overlay"><div class="modal"><div class="mascot" id="mascot">🦕</div><h2 id="title">Ready, little explorer?</h2><p id="message">Collect the colorful eggs and watch out for rocks and puddles!</p><button class="play" id="play">Start the adventure!</button><p class="hint" id="hint">Use ← ↑ ↓ → to waddle around</p></div></div></div>
+      <div class="mobile-controls" aria-label="Touch controls"><button data-dir="up" aria-label="Move up">↑</button><button data-dir="left" aria-label="Move left">←</button><button data-dir="down" aria-label="Move down">↓</button><button data-dir="right" aria-label="Move right">→</button></div>
+    </section>
+    <div class="footer"><span>Waddle around with your arrow keys</span><span class="friends" aria-label="Dino friends">🦖 🌼 🦕</span></div>
+    <p class="sr" id="announcement" aria-live="polite"></p>
+  </main>
+<script>
+(() => {
+  const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d');
+  const scoreEl=document.querySelector('#score'),levelEl=document.querySelector('#level'),livesEl=document.querySelector('#lives'),dots=[...document.querySelectorAll('.level-dot')];
+  const overlay=document.querySelector('#overlay'),titleEl=document.querySelector('#title'),messageEl=document.querySelector('#message'),mascotEl=document.querySelector('#mascot'),playBtn=document.querySelector('#play'),hintEl=document.querySelector('#hint'),announce=document.querySelector('#announcement');
+  const W=960,H=540,keys=new Set(),eggColors=['#ff8f9c','#ffd166','#76c6e2','#b78be0','#ffad66','#8dce83'];
+  let mode='ready',level=0,score=0,lives=3,player={x:95,y:270,r:23,invuln:0,face:1},eggs=[],hazards=[],particles=[],decor=[],last=0,elapsed=0, sound=true, audio;
+  const layouts=[{eggs:6,rocks:5,puddles:3,bg:'#dcf1ce',ground:'#bade9e',sky:'#e5f5d7',name:'Sunny Fern Forest'},{eggs:7,rocks:6,puddles:4,bg:'#d8edce',ground:'#a7d391',sky:'#e1f2e4',name:'Misty Mushroom Meadow'},{eggs:8,rocks:7,puddles:5,bg:'#d9efd3',ground:'#b1d999',sky:'#e6f2d9',name:'Rainbow Dino Valley'}];
+  function tone(freq=660,duration=.08){if(!sound)return;try{audio??=new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.frequency.value=freq;g.gain.setValueAtTime(.07,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);o.start();o.stop(audio.currentTime+duration)}catch{}}
+  function rnd(a,b){return a+Math.random()*(b-a)}
+  function freshLevel(){const cfg=layouts[level];eggs=[];hazards=[];particles=[];let spots=[];const safe=(x,y,rad)=>Math.hypot(x-player.x,y-player.y)>rad+90&&spots.every(s=>Math.hypot(x-s.x,y-s.y)>rad+s.r+28);
+    for(let i=0;i<cfg.eggs;i++){let x,y,tries=0;do{x=rnd(100,W-70);y=rnd(85,H-65);tries++}while(!safe(x,y,23)&&tries<100);spots.push({x,y,r:22});eggs.push({x,y,r:20,color:eggColors[(i+level*2)%eggColors.length],phase:rnd(0,7),got:false})}
+    for(const [kind,count] of [['rock',cfg.rocks],['puddle',cfg.puddles]])for(let i=0;i<count;i++){let x,y,tries=0,r=kind==='rock'?31:36;do{x=rnd(115,W-75);y=rnd(85,H-70);tries++}while(!safe(x,y,r)&&tries<100);spots.push({x,y,r});hazards.push({x,y,r,kind,phase:rnd(0,7)})}
+    decor=Array.from({length:26},()=>({x:rnd(12,W-12),y:rnd(15,H-12),type:Math.random()<.55?'flower':'bush',color:['#fff1a8','#ffc6b9','#d4b6ed','#fff'][Math.floor(Math.random()*4)],phase:rnd(0,7)}));
+    player.x=90;player.y=H/2;player.invuln=1.2;levelEl.textContent=level+1;dots.forEach((d,i)=>d.className='level-dot'+(i<level?' done':i===level?' active':''));
+  }
+  function start(){score=0;lives=3;level=0;player.x=90;player.y=H/2;player.invuln=1;scoreEl.textContent='0';updateLives();freshLevel();mode='playing';overlay.classList.add('hidden');tone(560,.12);last=performance.now();requestAnimationFrame(loop)}
+  function updateLives(){livesEl.textContent='❤️ '.repeat(lives).trim()+' 🖤 '.repeat(3-lives).trim();livesEl.setAttribute('aria-label',lives+' lives remaining')}
+  function show(title,msg,mascot,button,hint=''){titleEl.textContent=title;messageEl.textContent=msg;mascotEl.textContent=mascot;playBtn.textContent=button;hintEl.textContent=hint;overlay.classList.remove('hidden')}
+  function finishLevel(){tone(880,.2);if(level<2){level++;freshLevel();mode='playing';announce.textContent='Level '+(level+1)+': '+layouts[level].name;show('Level '+(level+1)+'! 🌟',layouts[level].name+' is next. Keep collecting those eggs!',level===1?'🍄':'🌈','Let’s go!','Your eggs and lives carry over');mode='transition'}else{mode='won';announce.textContent='Adventure complete! You collected '+score+' eggs.';show('Adventure complete! 🎉','You found '+score+' colorful eggs and explored all three places. What a dino-tastic day!', '🦕🎊','Play again!','Our dino friends are cheering for you!')}}
+  function hit(){if(player.invuln>0)return;lives--;player.invuln=1.3;updateLives();tone(180,.2);for(let i=0;i<12;i++)particles.push({x:player.x,y:player.y,vx:rnd(-100,100),vy:rnd(-100,100),life:.5,color:'#f28e93',size:rnd(3,7)});if(lives<=0){mode='lost';show('Oh, dino! 💚','You gathered '+score+' eggs. Take a little rest, then try your adventure again!','🥺','Try again!','Arrow keys move your dino')} }
+  function collect(e){e.got=true;score++;scoreEl.textContent=score;tone(650+score*35,.12);for(let i=0;i<12;i++)particles.push({x:e.x,y:e.y,vx:rnd(-100,100),vy:rnd(-125,30),life:.8,color:e.color,size:rnd(3,7)});announce.textContent='Egg collected! '+score+' total.';if(eggs.every(x=>x.got))finishLevel()}
+  function update(dt){elapsed+=dt;let dx=0,dy=0;if(keys.has('ArrowLeft')||keys.has('a'))dx--;if(keys.has('ArrowRight')||keys.has('d'))dx++;if(keys.has('ArrowUp')||keys.has('w'))dy--;if(keys.has('ArrowDown')||keys.has('s'))dy++;if(dx||dy){let n=Math.hypot(dx,dy);player.x+=dx/n*225*dt;player.y+=dy/n*225*dt;if(dx)player.face=dx>0?1:-1}player.x=Math.max(30,Math.min(W-30,player.x));player.y=Math.max(48,Math.min(H-30,player.y));player.invuln=Math.max(0,player.invuln-dt);
+    for(const e of eggs)if(!e.got&&Math.hypot(e.x-player.x,e.y-player.y)<e.r+player.r-4)collect(e);
+    for(const h of hazards){h.phase+=dt;if(h.kind==='rock'&&Math.hypot(h.x-player.x,h.y-player.y)<h.r+player.r-5)hit();if(h.kind==='puddle'&&Math.abs(h.x-player.x)<h.r+player.r-7&&Math.abs(h.y-player.y)<h.r*.58+player.r-7)hit()}
+    for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=130*dt;p.life-=dt}particles=particles.filter(p=>p.life>0)
+  }
+  function blob(x,y,rx,ry,color){ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()}
+  function draw(){const cfg=layouts[Math.min(level,2)];ctx.clearRect(0,0,W,H);ctx.fillStyle=cfg.bg;ctx.fillRect(0,0,W,H);ctx.fillStyle=cfg.sky;ctx.fillRect(0,0,W,65);
+    // soft distant hills and a leafy little trail
+    ctx.fillStyle=cfg.ground;ctx.beginPath();ctx.moveTo(0,75);for(let x=0;x<=W;x+=80)ctx.quadraticCurveTo(x+40,42+Math.sin(x*.018+level)*13,x+80,75);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+    for(let i=0;i<14;i++){let x=(i*83+22)%W,y=90+(i*137%410);ctx.globalAlpha=.18;blob(x,y,54,29,'#fff');ctx.globalAlpha=1}
+    // stepping-stone path
+    ctx.globalAlpha=.22;for(let i=0;i<11;i++){blob(48+i*91,310+Math.sin(i*1.3)*8,24,10,'#fffdf1')}ctx.globalAlpha=1;
+    for(const d of decor){let bob=Math.sin(elapsed*2+d.phase)*2;if(d.type==='flower'){blob(d.x,d.y+bob+3,5,5,'#6f9e5d');blob(d.x,d.y+bob,4,4,d.color);blob(d.x,d.y+bob,1.5,1.5,'#f5c957')}else{blob(d.x,d.y+bob,9,6,'#79ad6c');blob(d.x-5,d.y+bob+3,5,4,'#699c61')}}
+    for(const h of hazards){if(h.kind==='rock'){blob(h.x,h.y+11,32,11,'#6d9b66');ctx.fillStyle='#858b83';ctx.beginPath();ctx.moveTo(h.x-27,h.y+11);ctx.quadraticCurveTo(h.x-34,h.y-9,h.x-15,h.y-24);ctx.quadraticCurveTo(h.x-5,h.y-36,h.x+6,h.y-22);ctx.quadraticCurveTo(h.x+24,h.y-27,h.x+29,h.y-8);ctx.quadraticCurveTo(h.x+37,h.y+7,h.x+25,h.y+12);ctx.closePath();ctx.fill();blob(h.x-7,h.y-15,7,3,'#b0b4ab')}
+      else{blob(h.x,h.y+7,38,18,'#96c998');blob(h.x,h.y,34,16,'#79b9ca');blob(h.x-10,h.y-4,10,4,'#b4e2e2');for(let i=0;i<3;i++){let bx=h.x-18+i*18+Math.sin(h.phase*2+i)*2;ctx.strokeStyle='#d2eff0';ctx.lineWidth=2;ctx.beginPath();ctx.arc(bx,h.y,5,Math.PI,Math.PI*2);ctx.stroke()}}}
+    for(const e of eggs)if(!e.got){let bob=Math.sin(elapsed*3+e.phase)*4;blob(e.x,e.y+11,20,7,'#62965d');ctx.fillStyle=e.color;ctx.beginPath();ctx.ellipse(e.x,e.y+bob,13,17,0,0,Math.PI*2);ctx.fill();blob(e.x-4,e.y-5+bob,3,5,'#ffffffaa');ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(e.x-4,e.y+bob,2,0,7);ctx.fill()}
+    // baby dino shadow, tail, body, tiny spikes and face
+    const p=player,walk=Math.sin(elapsed*13)*(keys.size?3:1),blink=Math.sin(elapsed*1.7)>0.986;ctx.save();ctx.translate(p.x,p.y);ctx.scale(p.face,1);ctx.globalAlpha=p.invuln>0&&Math.floor(elapsed*12)%2===0?.35:1;blob(0,22,25,8,'#65975e');
+    ctx.fillStyle='#68b986';ctx.beginPath();ctx.moveTo(-14,7);ctx.quadraticCurveTo(-34,17,-37,6);ctx.quadraticCurveTo(-39,-1,-29,2);ctx.quadraticCurveTo(-19,-6,-15,-9);ctx.fill();blob(0,2,23,20,'#68b986');blob(-3,10,12,9,'#a6d995');blob(10,-12,15,15,'#70c28c');
+    for(let i=0;i<3;i++){ctx.fillStyle=['#85ce8e','#f6cf76','#f29893'][(i+Math.floor(elapsed*2))%3];ctx.beginPath();ctx.moveTo(-9+i*9,-24);ctx.lineTo(-5+i*9,-33);ctx.lineTo(-1+i*9,-23);ctx.fill()}
+    blob(16,-19,2,2,'#f2a8a0');ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(15,-15,5,6,0,0,7);ctx.fill();blob(17,-15,2.5,3,'#334a39');if(!blink){blob(17,-16,1,1,'#fff')}else{ctx.strokeStyle='#334a39';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(11,-15);ctx.lineTo(19,-15);ctx.stroke()}
+    ctx.strokeStyle='#426b4d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(19,-7,4,.25,1.5);ctx.stroke();ctx.strokeStyle='#477852';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-8,17);ctx.lineTo(-8+walk,21);ctx.moveTo(8,17);ctx.lineTo(8-walk,21);ctx.stroke();ctx.restore();
+    for(const q of particles){ctx.globalAlpha=Math.min(1,q.life*2);blob(q.x,q.y,q.size,q.size,q.color)}ctx.globalAlpha=1;
+    ctx.fillStyle='#41674c';ctx.font='800 16px Nunito, sans-serif';ctx.fillText(layouts[Math.min(level,2)].name,20,31);ctx.font='700 12px Nunito, sans-serif';ctx.fillStyle='#608165';ctx.fillText('Collect every egg!  🥚',20,51);
+  }
+  function loop(now){if(mode!=='playing')return;const dt=Math.min((now-last)/1000,.033);last=now;update(dt);draw();if(mode==='playing')requestAnimationFrame(loop)}
+  window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys.add(e.key);if((e.key==='Enter'||e.key===' ')&&mode!=='playing')playBtn.click()});window.addEventListener('keyup',e=>keys.delete(e.key));window.addEventListener('blur',()=>keys.clear());
+  playBtn.addEventListener('click',()=>{if(mode==='transition'){mode='playing';overlay.classList.add('hidden');last=performance.now();requestAnimationFrame(loop)}else start()});
+  document.querySelector('#soundBtn').addEventListener('click',e=>{sound=!sound;e.currentTarget.textContent=sound?'🔊 Sound':'🔇 Sound';if(sound)tone()});
+  document.querySelectorAll('.mobile-controls button').forEach(btn=>{const k='Arrow'+btn.dataset.dir[0].toUpperCase()+btn.dataset.dir.slice(1);btn.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(k);btn.setPointerCapture(e.pointerId)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])btn.addEventListener(ev,()=>keys.delete(k))});
+  freshLevel();draw();
+})();
+</script>
+</body>
+</html>
+
