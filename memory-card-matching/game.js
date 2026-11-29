@@ -1,9 +1,41 @@
-const animals = [
-  { name: 'Fox', emoji: '🦊' }, { name: 'Cat', emoji: '🐱' },
-  { name: 'Panda', emoji: '🐼' }, { name: 'Frog', emoji: '🐸' },
-  { name: 'Bunny', emoji: '🐰' }, { name: 'Bear', emoji: '🐻' },
-  { name: 'Koala', emoji: '🐨' }, { name: 'Chick', emoji: '🐥' },
-];
+const themes = {
+  animals: {
+    pairName: 'animal friends',
+    cards: [
+      { name: 'Fox', emoji: '🦊' }, { name: 'Cat', emoji: '🐱' },
+      { name: 'Panda', emoji: '🐼' }, { name: 'Frog', emoji: '🐸' },
+      { name: 'Bunny', emoji: '🐰' }, { name: 'Bear', emoji: '🐻' },
+      { name: 'Koala', emoji: '🐨' }, { name: 'Chick', emoji: '🐥' },
+    ],
+  },
+  dinosaurs: {
+    pairName: 'dinosaur buddies',
+    cards: [
+      { name: 'T-Rex', emoji: '🦖' }, { name: 'Brontosaurus', emoji: '🦕' },
+      { name: 'Dino egg', emoji: '🥚' }, { name: 'Volcano', emoji: '🌋' },
+      { name: 'Fossil', emoji: '🦴' }, { name: 'Fern', emoji: '🌿' },
+      { name: 'Footprint', emoji: '🐾' }, { name: 'Meteor', emoji: '☄️' },
+    ],
+  },
+  space: {
+    pairName: 'space pals',
+    cards: [
+      { name: 'Rocket', emoji: '🚀' }, { name: 'Moon', emoji: '🌙' },
+      { name: 'Planet', emoji: '🪐' }, { name: 'Alien', emoji: '👽' },
+      { name: 'Star', emoji: '⭐' }, { name: 'Astronaut', emoji: '🧑‍🚀' },
+      { name: 'Satellite', emoji: '🛰️' }, { name: 'Comet', emoji: '☄️' },
+    ],
+  },
+  food: {
+    pairName: 'tasty treats',
+    cards: [
+      { name: 'Strawberry', emoji: '🍓' }, { name: 'Pizza', emoji: '🍕' },
+      { name: 'Taco', emoji: '🌮' }, { name: 'Donut', emoji: '🍩' },
+      { name: 'Watermelon', emoji: '🍉' }, { name: 'Cookie', emoji: '🍪' },
+      { name: 'Sushi', emoji: '🍣' }, { name: 'Ice cream', emoji: '🍦' },
+    ],
+  },
+};
 
 const levels = {
   easy: { delay: 1250, description: 'Take your time — cards stay up a little longer.' },
@@ -16,6 +48,7 @@ const movesDisplay = document.querySelector('#moves');
 const timerDisplay = document.querySelector('#timer');
 const pairsDisplay = document.querySelector('#pairs-found');
 const description = document.querySelector('#level-description');
+const boardHint = document.querySelector('#board-hint');
 const overlay = document.querySelector('#win-overlay');
 const confetti = document.querySelector('#confetti');
 const winMessage = document.querySelector('#win-message');
@@ -28,6 +61,7 @@ let seconds = 0;
 let timerInterval = null;
 let started = false;
 let level = 'easy';
+let theme = 'animals';
 let flipTimeout = null;
 
 function shuffle(items) {
@@ -47,12 +81,13 @@ function formatTime(total) {
 
 function renderBoard() {
   board.replaceChildren();
-  const deck = shuffle([...animals, ...animals]);
+  const cards = themes[theme].cards;
+  const deck = shuffle([...cards, ...cards]);
   deck.forEach((animal, index) => {
     const card = document.createElement('button');
     card.className = 'card';
     card.type = 'button';
-    card.dataset.animal = animal.name;
+    card.dataset.card = animal.name;
     card.setAttribute('aria-label', `Face-down card ${index + 1}`);
     card.setAttribute('aria-pressed', 'false');
     card.innerHTML = `<span class="card-inner"><span class="card-face card-back" aria-hidden="true"></span><span class="card-face card-front" aria-hidden="true">${animal.emoji}</span></span>`;
@@ -85,17 +120,17 @@ function flipCard(card, animal) {
   moves += 1;
   movesDisplay.textContent = moves;
   const secondCard = card;
-  if (firstCard.dataset.animal === secondCard.dataset.animal) {
+  if (firstCard.dataset.card === secondCard.dataset.card) {
     firstCard.classList.add('matched');
     secondCard.classList.add('matched');
     firstCard.disabled = true;
     secondCard.disabled = true;
-    firstCard.setAttribute('aria-label', `${firstCard.dataset.animal}, matched`);
-    secondCard.setAttribute('aria-label', `${secondCard.dataset.animal}, matched`);
+    firstCard.setAttribute('aria-label', `${firstCard.dataset.card}, matched`);
+    secondCard.setAttribute('aria-label', `${secondCard.dataset.card}, matched`);
     firstCard = null;
     pairs += 1;
     pairsDisplay.textContent = pairs;
-    if (pairs === animals.length) finishGame();
+    if (pairs === themes[theme].cards.length) finishGame();
     return;
   }
 
@@ -131,7 +166,7 @@ function celebrate() {
 
 function finishGame() {
   window.clearInterval(timerInterval);
-  winMessage.textContent = `All 8 furry pairs are back together. You did it in ${moves} moves and ${formatTime(seconds)}!`;
+  winMessage.textContent = `All 8 pairs of ${themes[theme].pairName} are together. You did it in ${moves} moves and ${formatTime(seconds)}!`;
   celebrate();
   window.setTimeout(() => {
     overlay.classList.add('show');
@@ -155,8 +190,21 @@ function newGame() {
   overlay.classList.remove('show');
   overlay.setAttribute('aria-hidden', 'true');
   confetti.replaceChildren();
+  boardHint.innerHTML = `<span class="footer-dot"></span> Your ${themes[theme].pairName} are hiding!`;
   renderBoard();
 }
+
+document.querySelectorAll('.theme-button').forEach((button) => {
+  button.addEventListener('click', () => {
+    theme = button.dataset.theme;
+    document.querySelectorAll('.theme-button').forEach((item) => {
+      const active = item === button;
+      item.classList.toggle('active', active);
+      item.setAttribute('aria-pressed', String(active));
+    });
+    newGame();
+  });
+});
 
 document.querySelectorAll('.level-button').forEach((button) => {
   button.addEventListener('click', () => {
