@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17162d">
+  <title>Monster Mosh — Whack-a-Monster!</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap');
+    :root { color-scheme: dark; --ink:#f9f3ff; --muted:#aaa5c8; --pink:#ff5da2; --yellow:#ffe36e; --mint:#64edc3; --panel:#23213f; --deep:#17162d; }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; color:var(--ink); font-family:Nunito,system-ui,sans-serif; background:radial-gradient(ellipse at 50% -8%,#413262 0,transparent 44%),radial-gradient(circle at 6% 75%,#25254a 0,transparent 26%),var(--deep); overflow-x:hidden; }
+    body::before { content:"✦   ·      ✧        ·   ✦       ·        ✧"; position:fixed; inset:0; color:#fff; opacity:.13; font-size:21px; letter-spacing:3.6rem; line-height:5rem; pointer-events:none; overflow:hidden; z-index:-1; }
+    button { font:inherit; }
+    .wrap { width:min(790px,100%); margin:0 auto; padding:28px 20px 30px; }
+    header { text-align:center; position:relative; }
+    .eyebrow { display:inline-flex; align-items:center; gap:7px; padding:6px 12px; border:1px solid #565071; border-radius:30px; color:#dbd4f6; background:#282544a8; font-size:11px; font-weight:900; letter-spacing:.15em; text-transform:uppercase; }
+    h1 { margin:11px 0 3px; font-family:Fredoka,system-ui,sans-serif; font-size:clamp(42px,8vw,66px); font-weight:700; line-height:1; letter-spacing:-.045em; text-shadow:0 4px 0 #413359; }
+    h1 span { color:var(--yellow); }
+    .subtitle { margin:10px 0 19px; color:var(--muted); font-size:15px; }
+    .stats { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin:0 auto 14px; max-width:620px; }
+    .stat { min-height:71px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:1px; background:linear-gradient(150deg,#2b294a,#211f3c); border:1px solid #45415f; border-radius:17px; box-shadow:0 5px 0 #15142a; }
+    .stat small { color:var(--muted); text-transform:uppercase; letter-spacing:.12em; font-weight:900; font-size:10px; }
+    .stat strong { font-family:Fredoka,system-ui,sans-serif; font-size:27px; line-height:1.15; }
+    #timeValue { color:var(--mint); }
+    .timer-track { width:min(620px,100%); height:7px; margin:0 auto 22px; overflow:hidden; border-radius:10px; background:#34314f; }
+    .timer-fill { width:100%; height:100%; background:linear-gradient(90deg,var(--mint),#b2f37c); border-radius:inherit; transition:width .2s linear,background .2s; }
+    .timer-fill.hurry { background:linear-gradient(90deg,#ff9a72,var(--pink)); }
+    .arena { max-width:620px; margin:0 auto; padding:20px 22px 23px; border:1px solid #4a456a; border-radius:24px; background:linear-gradient(155deg,#282644f2,#211f3df2); box-shadow:0 14px 35px #0c0b1c82,inset 0 1px #ffffff0c; }
+    .arena-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 1px 15px; }
+    .arena-head b { font-family:Fredoka,system-ui,sans-serif; font-size:16px; letter-spacing:.02em; }
+    .badge { padding:6px 10px; border-radius:30px; background:#393352; color:#d5cfea; font-size:11px; font-weight:900; white-space:nowrap; }
+    .badge span { color:var(--yellow); }
+    .board { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+    .hole { appearance:none; border:0; padding:0; position:relative; height:clamp(94px,18vw,132px); min-width:0; border-radius:19px; background:#302d50; box-shadow:inset 0 4px 10px #15132a,0 5px 0 #19172f; cursor:pointer; overflow:hidden; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+    .hole::before { content:""; position:absolute; width:72%; height:31%; left:14%; bottom:11%; border-radius:50%; background:#17162c; box-shadow:inset 0 5px 9px #0e0d1b,0 2px 0 #484267; }
+    .hole:hover { background:#373355; }
+    .hole:focus-visible { outline:3px solid var(--mint); outline-offset:3px; }
+    .monster { position:absolute; z-index:1; left:50%; bottom:21%; transform:translate(-50%,70%) scale(.7) rotate(-8deg); opacity:0; font-size:clamp(45px,9vw,70px); line-height:1; filter:drop-shadow(0 5px 2px #100f2170); pointer-events:none; transition:transform .17s cubic-bezier(.2,1.5,.55,1),opacity .12s; }
+    .hole.up .monster { opacity:1; transform:translate(-50%,0) scale(1) rotate(0); animation:peek .28s cubic-bezier(.2,1.6,.4,1) both; pointer-events:auto; cursor:pointer; }
+    .hole.up { background:linear-gradient(150deg,#383456,#302d50); }
+    .hole.gold .monster { filter:drop-shadow(0 0 9px #ffe36eb3) drop-shadow(0 5px 2px #100f2170); animation:peek .28s cubic-bezier(.2,1.6,.4,1) both,goldwiggle .65s ease-in-out .28s infinite alternate; }
+    .hole .hole-name { position:absolute; z-index:2; bottom:3px; width:100%; left:0; text-align:center; color:#777392; font-size:9px; font-weight:900; letter-spacing:.12em; text-transform:uppercase; pointer-events:none; }
+    .hole.pop .monster { animation:bonk .4s ease both; }
+    .float-score { z-index:5; position:absolute; left:50%; top:12%; transform:translateX(-50%); color:var(--yellow); font-family:Fredoka,system-ui,sans-serif; font-size:24px; font-weight:700; text-shadow:0 2px 8px #17162d; pointer-events:none; animation:floatup .65s ease-out forwards; }
+    .sparkle { position:absolute; z-index:4; font-size:21px; pointer-events:none; animation:spark .55s ease-out forwards; }
+    .controls { display:flex; justify-content:center; align-items:center; gap:12px; margin-top:19px; }
+    .start { min-width:196px; border:0; border-radius:15px; padding:13px 22px; background:linear-gradient(180deg,#ff77af,#ef438b); color:white; font-size:16px; font-weight:1000; box-shadow:0 5px 0 #a92c64,0 9px 18px #ff4f9133; cursor:pointer; transition:transform .12s,filter .12s; }
+    .start:hover { filter:brightness(1.08); transform:translateY(-2px); }
+    .start:active { transform:translateY(3px); box-shadow:0 2px 0 #a92c64; }
+    .start:focus-visible { outline:3px solid var(--yellow); outline-offset:4px; }
+    .hint { margin:15px 0 0; text-align:center; color:#a5a0c1; font-size:12px; }
+    .hint .coin { color:var(--yellow); }
+    #toast { min-height:24px; margin:10px 0 0; text-align:center; color:var(--yellow); font-family:Fredoka,system-ui,sans-serif; font-size:18px; font-weight:600; }
+    .shake { animation:shake .23s ease; }
+    @keyframes peek { from { transform:translate(-50%,70%) scale(.65) rotate(-12deg); opacity:0; } to { transform:translate(-50%,0) scale(1) rotate(0); opacity:1; } }
+    @keyframes goldwiggle { to { transform:translate(-50%,-3px) scale(1.07) rotate(6deg); } }
+    @keyframes bonk { 0% { transform:translate(-50%,0) scale(1) rotate(0); opacity:1; } 35% { transform:translate(-50%,-13px) scale(1.25) rotate(13deg); opacity:1; } 100% { transform:translate(-50%,-25px) scale(.25) rotate(35deg); opacity:0; } }
+    @keyframes floatup { from { opacity:1; top:12%; } to { opacity:0; top:-15%; } }
+    @keyframes spark { from { opacity:1; transform:translate(0,0) scale(.6) rotate(0); } to { opacity:0; transform:translate(var(--dx),-32px) scale(1.3) rotate(65deg); } }
+    @keyframes shake { 25% { transform:translateX(-4px) rotate(-.4deg); } 50% { transform:translateX(4px) rotate(.4deg); } 75% { transform:translateX(-3px); } }
+    @media (max-width:480px) { .wrap { padding:20px 14px 24px; } .subtitle { font-size:13px; } .stats { gap:7px; } .stat { min-height:63px; border-radius:14px; } .arena { padding:15px 13px 18px; border-radius:19px; } .board { gap:8px; } .hole { border-radius:15px; } .badge { font-size:10px; padding:5px 8px; } }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="eyebrow">👾 &nbsp; THE SILLIEST ARCADE IN TOWN</div>
+      <h1>Monster <span>Mosh!</span></h1>
+      <p class="subtitle">Tiny monsters. Big bonks. Thirty seconds. Go!</p>
+      <section class="stats" aria-label="Game stats">
+        <div class="stat"><small>Score</small><strong id="scoreValue">0</strong></div>
+        <div class="stat"><small>Time left</small><strong id="timeValue">30</strong></div>
+        <div class="stat"><small>Best score</small><strong id="bestValue">0</strong></div>
+      </section>
+      <div class="timer-track" aria-hidden="true"><div class="timer-fill" id="timerFill"></div></div>
+    </header>
+    <section class="arena" aria-label="Monster game board">
+      <div class="arena-head"><b>🕳️ &nbsp; Monster hideouts</b><div class="badge">✨ Golden monster = <span>+50</span></div></div>
+      <div class="board" id="board" aria-label="Nine monster holes"></div>
+      <div class="controls"><button class="start" id="startButton" type="button">⚡ Start the mosh!</button></div>
+      <p class="hint">Tap a monster to bonk it! Regulars are <b>+10</b> points. <span class="coin">✨ Golden ones are +50!</span></p>
+      <div id="toast" role="status" aria-live="polite">Ready? The monsters are making silly faces at you.</div>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const monsters = ['👾','👻','👹','🤖','🦖','🐸','🧌','😈','🦄','🐙','👽','🧟'];
+      const names = ['Bloop','Boo','Grumble','Beep','Chomp','Ribbit','Mossy','Nibbles','Sprinkles','Squish','Zorp','Zomble'];
+      const board = document.getElementById('board');
+      const scoreEl = document.getElementById('scoreValue');
+      const timeEl = document.getElementById('timeValue');
+      const bestEl = document.getElementById('bestValue');
+      const fill = document.getElementById('timerFill');
+      const button = document.getElementById('startButton');
+      const toast = document.getElementById('toast');
+      const holes = [];
+      let score = 0, best = 0, playing = false, seconds = 30, spawnTimer, clockTimer, activeCount = 0, previousHole = -1;
+      try { best = Number(localStorage.getItem('monsterMoshBest')) || 0; } catch (_) { best = 0; }
+      bestEl.textContent = best;
+      for (let i = 0; i < 9; i++) {
+        const hole = document.createElement('button');
+        hole.type = 'button'; hole.className = 'hole';
+        hole.setAttribute('aria-label', `Hole ${i + 1}`);
+        hole.innerHTML = `<span class="monster" aria-hidden="true"></span><span class="hole-name">Hole ${String(i + 1).padStart(2, '0')}</span>`;
+        hole.addEventListener('click', () => bonk(hole));
+        board.appendChild(hole); holes.push(hole);
+      }
+      function rand(max) { return Math.floor(Math.random() * max); }
+      function spawn() {
+        if (!playing) return;
+        const candidates = holes.map((h, i) => i).filter(i => !holes[i].classList.contains('up'));
+        if (!candidates.length) return scheduleSpawn();
+        let idx = candidates[rand(candidates.length)];
+        if (candidates.length > 1 && idx === previousHole) idx = candidates[(candidates.indexOf(idx) + 1) % candidates.length];
+        previousHole = idx;
+        const hole = holes[idx];
+        const isGold = Math.random() < .12;
+        const monsterIndex = rand(monsters.length);
+        const face = hole.querySelector('.monster');
+        face.textContent = isGold ? '🌟' : monsters[monsterIndex];
+        hole.dataset.points = isGold ? '50' : '10';
+        hole.dataset.name = isGold ? 'Goldie' : names[monsterIndex];
+        hole.classList.toggle('gold', isGold);
+        hole.classList.add('up');
+        hole.setAttribute('aria-label', `${hole.dataset.name}, ${hole.dataset.points} points`);
+        activeCount++;
+        const lifetime = Math.max(560, 1120 - (30 - seconds) * 14);
+        hole._hideTimer = setTimeout(() => hide(hole), lifetime);
+        scheduleSpawn();
+      }
+      function scheduleSpawn() {
+        if (!playing) return;
+        const elapsed = 30 - seconds;
+        const delay = Math.max(260, 820 - elapsed * 17) + rand(250);
+        spawnTimer = setTimeout(spawn, delay);
+      }
+      function hide(hole) {
+        if (!hole.classList.contains('up')) return;
+        hole.classList.remove('up','gold'); hole.setAttribute('aria-label', `Hole ${holes.indexOf(hole) + 1}`); activeCount = Math.max(0, activeCount - 1);
+      }
+      function bonk(hole) {
+        if (!playing || !hole.classList.contains('up')) return;
+        clearTimeout(hole._hideTimer);
+        const points = Number(hole.dataset.points) || 10;
+        score += points; scoreEl.textContent = score;
+        if (score > best) { best = score; bestEl.textContent = best; try { localStorage.setItem('monsterMoshBest', best); } catch (_) {} }
+        hole.classList.remove('up'); hole.classList.add('pop'); activeCount = Math.max(0, activeCount - 1);
+        const bubble = document.createElement('span'); bubble.className = 'float-score'; bubble.textContent = `+${points}!`; hole.appendChild(bubble);
+        for (let i = 0; i < 3; i++) { const spark = document.createElement('span'); spark.className = 'sparkle'; spark.textContent = points === 50 ? '✨' : ['💥','⭐','💫'][i]; spark.style.left = `${35 + rand(30)}%`; spark.style.top = '27%'; spark.style.setProperty('--dx', `${rand(50) - 25}px`); hole.appendChild(spark); setTimeout(() => spark.remove(), 600); }
+        setTimeout(() => { hole.classList.remove('pop','gold'); bubble.remove(); hole.setAttribute('aria-label', `Hole ${holes.indexOf(hole) + 1}`); }, 420);
+        toast.textContent = points === 50 ? '✨ GOLDIE BONKED! Cha-ching!' : ['BONK! Nice one!','Gotcha, giggle-guts!','Monster mosh master!','Right in the silly!'][rand(4)];
+      }
+      function start() {
+        if (playing) return;
+        holes.forEach(h => { clearTimeout(h._hideTimer); h.classList.remove('up','gold','pop'); h.querySelectorAll('.float-score,.sparkle').forEach(n => n.remove()); });
+        score = 0; seconds = 30; activeCount = 0; previousHole = -1; playing = true;
+        scoreEl.textContent = '0'; timeEl.textContent = '30'; fill.style.width = '100%'; fill.classList.remove('hurry');
+        button.textContent = '🎯 Go get ’em!'; toast.textContent = 'They’re popping up faster… stay sharp!';
+        spawn();
+        clockTimer = setInterval(() => {
+          seconds--; timeEl.textContent = seconds; fill.style.width = `${(seconds / 30) * 100}%`;
+          if (seconds <= 8) fill.classList.add('hurry');
+          if (seconds <= 0) finish();
+        }, 1000);
+      }
+      function finish() {
+        playing = false; clearInterval(clockTimer); clearTimeout(spawnTimer);
+        holes.forEach(h => { clearTimeout(h._hideTimer); h.classList.remove('up','gold','pop'); h.setAttribute('aria-label', `Hole ${holes.indexOf(h) + 1}`); });
+        const message = score >= 200 ? 'Legendary monster bonker! 🏆' : score >= 100 ? 'The monsters are impressed! 👏' : 'Those monsters got properly bonked!';
+        toast.textContent = `${message} You scored ${score} points!`;
+        button.textContent = '🔁 Play again!';
+        board.classList.remove('shake'); void board.offsetWidth; board.classList.add('shake');
+      }
+      button.addEventListener('click', start);
+    })();
+  </script>
+</body>
+</html>
