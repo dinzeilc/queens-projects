@@ -39,6 +39,9 @@
     .monster { position:absolute; z-index:1; left:50%; bottom:21%; transform:translate(-50%,70%) scale(.7) rotate(-8deg); opacity:0; font-size:clamp(45px,9vw,70px); line-height:1; filter:drop-shadow(0 5px 2px #100f2170); pointer-events:none; transition:transform .17s cubic-bezier(.2,1.5,.55,1),opacity .12s; }
     .hole.up .monster { opacity:1; transform:translate(-50%,0) scale(1) rotate(0); animation:peek .28s cubic-bezier(.2,1.6,.4,1) both; pointer-events:auto; cursor:pointer; }
     .hole.up { background:linear-gradient(150deg,#383456,#302d50); }
+    .hole.friendly { background:linear-gradient(150deg,#244a52,#263e50); box-shadow:inset 0 4px 10px #142a33,0 5px 0 #192d36; }
+    .hole.friendly::after { content:"💚 FRIEND · LEAVE BE"; position:absolute; z-index:3; top:7px; left:50%; transform:translateX(-50%); padding:4px 7px; border-radius:20px; background:#173b40eF; color:#a9f4d8; font-size:8px; font-weight:900; letter-spacing:.06em; white-space:nowrap; pointer-events:none; }
+    .hole.friendly .monster { filter:drop-shadow(0 0 9px #64edc377) drop-shadow(0 5px 2px #100f2170); }
     .hole.gold .monster { filter:drop-shadow(0 0 9px #ffe36eb3) drop-shadow(0 5px 2px #100f2170); animation:peek .28s cubic-bezier(.2,1.6,.4,1) both,goldwiggle .65s ease-in-out .28s infinite alternate; }
     .hole .hole-name { position:absolute; z-index:2; bottom:3px; width:100%; left:0; text-align:center; color:#777392; font-size:9px; font-weight:900; letter-spacing:.12em; text-transform:uppercase; pointer-events:none; }
     .hole.pop .monster { animation:bonk .4s ease both; }
@@ -87,6 +90,7 @@
   <script>
     (() => {
       const monsters = ['👾','👻','👹','🤖','🦖','🐸','🧌','😈','🦄','🐙','👽','🧟'];
+      const friendlyMonsters = ['👾','👻','🤖','🦄','🐲'];
       const names = ['Bloop','Boo','Grumble','Beep','Chomp','Ribbit','Mossy','Nibbles','Sprinkles','Squish','Zorp','Zomble'];
       const board = document.getElementById('board');
       const scoreEl = document.getElementById('scoreValue');
@@ -116,15 +120,18 @@
         if (candidates.length > 1 && idx === previousHole) idx = candidates[(candidates.indexOf(idx) + 1) % candidates.length];
         previousHole = idx;
         const hole = holes[idx];
-        const isGold = Math.random() < .12;
-        const monsterIndex = rand(monsters.length);
+        const isFriendly = Math.random() < .2;
+        const isGold = !isFriendly && Math.random() < .12;
+        const monsterIndex = rand(isFriendly ? friendlyMonsters.length : monsters.length);
         const face = hole.querySelector('.monster');
-        face.textContent = isGold ? '🌟' : monsters[monsterIndex];
-        hole.dataset.points = isGold ? '50' : '10';
-        hole.dataset.name = isGold ? 'Goldie' : names[monsterIndex];
+        face.textContent = isFriendly ? friendlyMonsters[monsterIndex] : isGold ? '🌟' : monsters[monsterIndex];
+        hole.dataset.points = isFriendly ? '0' : isGold ? '50' : '10';
+        hole.dataset.name = isFriendly ? 'Friendly ' + names[monsterIndex % names.length] : isGold ? 'Goldie' : names[monsterIndex];
+        hole.dataset.friendly = String(isFriendly);
         hole.classList.toggle('gold', isGold);
+        hole.classList.toggle('friendly', isFriendly);
         hole.classList.add('up');
-        hole.setAttribute('aria-label', `${hole.dataset.name}, ${hole.dataset.points} points`);
+        hole.setAttribute('aria-label', isFriendly ? `${hole.dataset.name}, leave it alone` : `${hole.dataset.name}, ${hole.dataset.points} points`);
         activeCount++;
         const lifetime = Math.max(560, 1120 - (30 - seconds) * 14);
         hole._hideTimer = setTimeout(() => hide(hole), lifetime);
@@ -138,11 +145,18 @@
       }
       function hide(hole) {
         if (!hole.classList.contains('up')) return;
-        hole.classList.remove('up','gold'); hole.setAttribute('aria-label', `Hole ${holes.indexOf(hole) + 1}`); activeCount = Math.max(0, activeCount - 1);
+        hole.classList.remove('up','gold','friendly'); hole.setAttribute('aria-label', `Hole ${holes.indexOf(hole) + 1}`); activeCount = Math.max(0, activeCount - 1);
       }
       function bonk(hole) {
         if (!playing || !hole.classList.contains('up')) return;
         clearTimeout(hole._hideTimer);
+        if (hole.dataset.friendly === 'true') {
+          score = Math.max(0, score - 10); scoreEl.textContent = score;
+          hole.classList.remove('up','friendly'); hole.classList.add('pop'); activeCount = Math.max(0, activeCount - 1);
+          setTimeout(() => { hole.classList.remove('pop'); hole.setAttribute('aria-label', `Hole ${holes.indexOf(hole) + 1}`); }, 420);
+          toast.textContent = 'Oops, that little monster is a friend! Avoid the green ones.';
+          return;
+        }
         const points = Number(hole.dataset.points) || 10;
         score += points; scoreEl.textContent = score;
         if (score > best) { best = score; bestEl.textContent = best; try { localStorage.setItem('monsterMoshBest', best); } catch (_) {} }
@@ -154,7 +168,7 @@
       }
       function start() {
         if (playing) return;
-        holes.forEach(h => { clearTimeout(h._hideTimer); h.classList.remove('up','gold','pop'); h.querySelectorAll('.float-score,.sparkle').forEach(n => n.remove()); });
+        holes.forEach(h => { clearTimeout(h._hideTimer); h.classList.remove('up','gold','friendly','pop'); h.querySelectorAll('.float-score,.sparkle').forEach(n => n.remove()); });
         score = 0; seconds = 30; activeCount = 0; previousHole = -1; playing = true;
         scoreEl.textContent = '0'; timeEl.textContent = '30'; fill.style.width = '100%'; fill.classList.remove('hurry');
         button.textContent = '🎯 Go get ’em!'; toast.textContent = 'They’re popping up faster… stay sharp!';
@@ -167,7 +181,7 @@
       }
       function finish() {
         playing = false; clearInterval(clockTimer); clearTimeout(spawnTimer);
-        holes.forEach(h => { clearTimeout(h._hideTimer); h.classList.remove('up','gold','pop'); h.setAttribute('aria-label', `Hole ${holes.indexOf(h) + 1}`); });
+        holes.forEach(h => { clearTimeout(h._hideTimer); h.classList.remove('up','gold','friendly','pop'); h.setAttribute('aria-label', `Hole ${holes.indexOf(h) + 1}`); });
         const message = score >= 200 ? 'Legendary monster bonker! 🏆' : score >= 100 ? 'The monsters are impressed! 👏' : 'Those monsters got properly bonked!';
         toast.textContent = `${message} You scored ${score} points!`;
         button.textContent = '🔁 Play again!';
